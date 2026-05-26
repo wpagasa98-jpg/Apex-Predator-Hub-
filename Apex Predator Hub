@@ -1,0 +1,271 @@
+--[[
+    APEX AGENT HUB v11.7 - FULL FORSAKEN WIKI PRO SWEAT AI
+    Killer-Specific Real Abilities + Human-like Playstyle
+--]]
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local playerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ==================== COMPACT GUI ====================
+local ApexHub = Instance.new("ScreenGui")
+ApexHub.Name = "ApexAgentHub"
+ApexHub.ResetOnSpawn = false
+ApexHub.Parent = playerGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 340, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -170, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ApexHub
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 14)
+
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 42)
+TitleBar.BackgroundColor3 = Color3.fromRGB(22, 22, 26)
+TitleBar.Parent = MainFrame
+Instance.new("UICorner", TitleBar).CornerRadius = UDim.new(0, 14)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -100, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "APEX AGENT HUB v11.7"
+Title.TextColor3 = Color3.fromRGB(255, 80, 80)
+Title.TextScaled = true
+Title.Font = Enum.Font.GothamBold
+Title.Parent = TitleBar
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 105, 1, -42)
+Sidebar.Position = UDim2.new(0, 0, 0, 42)
+Sidebar.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+Sidebar.Parent = MainFrame
+
+local Content = Instance.new("Frame")
+Content.Size = UDim2.new(1, -115, 1, -50)
+Content.Position = UDim2.new(0, 110, 0, 48)
+Content.BackgroundTransparency = 1
+Content.Parent = MainFrame
+
+local function createBtn(text, yOffset)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -14, 0, 46)
+    btn.Position = UDim2.new(0, 7, 0, yOffset)
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 36)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(220, 220, 220)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Parent = Sidebar
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
+    return btn
+end
+
+local KillerBtn = createBtn("KILLER AI", 12)
+local SurvivorBtn = createBtn("SURVIVOR AI", 68)
+local SettingsBtn = createBtn("SETTINGS", 124)
+
+local HideBtn = Instance.new("TextButton")
+HideBtn.Size = UDim2.new(0, 52, 0, 26)
+HideBtn.Position = UDim2.new(1, -65, 0, 8)
+HideBtn.BackgroundColor3 = Color3.fromRGB(255, 140, 40)
+HideBtn.Text = "HIDE"
+HideBtn.TextColor3 = Color3.new(1,1,1)
+HideBtn.TextScaled = true
+HideBtn.Font = Enum.Font.GothamBold
+HideBtn.Parent = TitleBar
+
+local ExitBtn = Instance.new("TextButton")
+ExitBtn.Size = UDim2.new(0, 52, 0, 26)
+ExitBtn.Position = UDim2.new(1, -125, 0, 8)
+ExitBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+ExitBtn.Text = "EXIT"
+ExitBtn.TextColor3 = Color3.new(1,1,1)
+ExitBtn.TextScaled = true
+ExitBtn.Font = Enum.Font.GothamBold
+ExitBtn.Parent = TitleBar
+
+local ReappearBtn = Instance.new("TextButton")
+ReappearBtn.Size = UDim2.new(0, 160, 0, 48)
+ReappearBtn.Position = UDim2.new(0.5, -80, 0.5, -24)
+ReappearBtn.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+ReappearBtn.Text = "APEX HUB"
+ReappearBtn.TextColor3 = Color3.new(1,1,1)
+ReappearBtn.TextScaled = true
+ReappearBtn.Font = Enum.Font.GothamBold
+ReappearBtn.Visible = false
+ReappearBtn.Parent = ApexHub
+
+local function showPage(text)
+    for _, v in pairs(Content:GetChildren()) do v:Destroy() end
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1,0,1,0)
+    lbl.BackgroundTransparency = 1
+    lbl.Text = text
+    lbl.TextColor3 = Color3.new(0.9,0.9,0.9)
+    lbl.TextScaled = true
+    lbl.Font = Enum.Font.Gotham
+    lbl.Parent = Content
+end
+
+KillerBtn.MouseButton1Click:Connect(function() showPage("KILLER AI\nPro Sweat Mode") end)
+SurvivorBtn.MouseButton1Click:Connect(function() showPage("SURVIVOR AI\nPro Juke") end)
+SettingsBtn.MouseButton1Click:Connect(function() showPage("SETTINGS\nActive") end)
+
+HideBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false; ReappearBtn.Visible = true end)
+ReappearBtn.MouseButton1Click:Connect(function() MainFrame.Visible = true; ReappearBtn.Visible = false end)
+ExitBtn.MouseButton1Click:Connect(function() ApexHub:Destroy() end)
+
+-- Draggable
+local dragging = false
+local dragStart, startPos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+MainFrame.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then dragging = false end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- ==================== FULL WIKI-BASED PRO AI ====================
+local IsKiller = false
+local CurrentKiller = "Default"
+
+local function detectRoleAndKiller()
+    local char = LocalPlayer.Character
+    if not char then return end
+    
+    if char:FindFirstChild("Machete") then CurrentKiller = "Slasher"
+    elseif char:FindFirstChild("Firebrand") then CurrentKiller = "c00lkidd"
+    elseif char:FindFirstChild("CorruptionSpike") then CurrentKiller = "JohnDoe"
+    elseif char:FindFirstChild("VoidStar") then CurrentKiller = "Noli"
+    elseif char:FindFirstChild("Venomshank") then CurrentKiller = "1x1x1x1"
+    elseif char:FindFirstChild("DemonicClaws") then CurrentKiller = "Guest666"
+    elseif char:FindFirstChild("VampireBite") then CurrentKiller = "Nosferatu"
+    else CurrentKiller = "Default" end
+    IsKiller = true
+end
+
+local function getBestTarget()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return nil end
+    local myPos = char.HumanoidRootPart.Position
+    local best, bestScore = nil, -math.huge
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            local hum = plr.Character:FindFirstChild("Humanoid")
+            if hum and hum.Health > 0 then
+                local dist = (plr.Character.HumanoidRootPart.Position - myPos).Magnitude
+                local score = 1200 / (dist + 10)
+                if dist < 25 then score = score + 900 end
+                if score > bestScore then
+                    bestScore = score
+                    best = plr.Character
+                end
+            end
+        end
+    end
+    return best
+end
+
+local function smartProMove(myRoot, targetPos)
+    local direction = (targetPos - myRoot.Position).Unit
+    local ray = Ray.new(myRoot.Position, direction * 12)
+    local hit = workspace:FindPartOnRayWithIgnoreList(ray, {LocalPlayer.Character})
+    
+    local moveDir = direction
+    if hit then
+        moveDir = Vector3.new(direction.Z * 1.2, 0, -direction.X).Unit
+    end
+    
+    local newPos = myRoot.Position + moveDir * 4.8
+    myRoot.CFrame = CFrame.new(newPos, targetPos)
+end
+
+local function useKillerAbilities(char, target)
+    local tool = char:FindFirstChildOfClass("Tool")
+    if tool then tool:Activate() end
+
+    local remote = ReplicatedStorage:FindFirstChild(CurrentKiller.."Abilities") or ReplicatedStorage:FindFirstChild("Abilities")
+    if not remote then return end
+
+    if CurrentKiller == "Slasher" then
+        remote:FireServer("RagingPace")
+        remote:FireServer("GashingWound")
+        remote:FireServer("Behead")
+    elseif CurrentKiller == "c00lkidd" then
+        remote:FireServer("WalkspeedOverdrive")
+        remote:FireServer("CorruptNature")
+        remote:FireServer("PizzaDelivery")
+    elseif CurrentKiller == "JohnDoe" then
+        remote:FireServer("404Error")
+        remote:FireServer("DigitalFootprint")
+        remote:FireServer("CorruptEnergy")
+    elseif CurrentKiller == "Noli" then
+        remote:FireServer("VoidRush")
+        remote:FireServer("Nova")
+    elseif CurrentKiller == "1x1x1x1" then
+        remote:FireServer("MassInfection")
+        remote:FireServer("Entanglement")
+        remote:FireServer("UnstableEye")
+    elseif CurrentKiller == "Guest666" then
+        remote:FireServer("BloodHunt")
+        remote:FireServer("Eviscerate")
+        remote:FireServer("CarvingSlash")
+    elseif CurrentKiller == "Nosferatu" then
+        remote:FireServer("Ascension")
+        remote:FireServer("Bloodhook")
+        remote:FireServer("Cataclysm")
+    end
+end
+
+RunService.Heartbeat:Connect(function()
+    detectRoleAndKiller()
+    local char = LocalPlayer.Character
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+
+    if IsKiller then
+        local target = getBestTarget()
+        if target and target:FindFirstChild("HumanoidRootPart") then
+            local myRoot = char.HumanoidRootPart
+            local tRoot = target.HumanoidRootPart
+            local predict = tRoot.Position + (tRoot.Velocity * 0.18)
+            
+            smartProMove(myRoot, predict)
+            useKillerAbilities(char, target)
+        end
+    else
+        -- Pro Survivor Juke
+        local killer = nil
+        for _, plr in ipairs(Players:GetPlayers()) do
+            if plr.Team ~= LocalPlayer.Team and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+                killer = plr.Character
+                break
+            end
+        end
+        if killer then
+            local myRoot = char.HumanoidRootPart
+            local dir = (myRoot.Position - killer.HumanoidRootPart.Position).Unit
+            smartProMove(myRoot, myRoot.Position + dir * 15)
+        end
+    end
+end)
+
+print("APEX AGENT HUB v11.7 - Full Wiki Pro Sweat AI Loaded")
